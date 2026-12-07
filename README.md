@@ -515,4 +515,4 @@ FounderReach AI extends the open-source **Finimatic Email Ops** project by **Ros
 
 </details>
 
-**License:** [MIT License](LICENSE) — Copyright © 2026 Ross Dmello
+**License:** [MIT License](LICENSE) — Copyright © 2026 Srinath Doggala (`srinathdoggala-tech`, FounderReach AI) · Original base Copyright © 2026 Ross Dmello (Finimatic Email Ops)

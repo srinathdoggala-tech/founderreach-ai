@@ -282,4 +282,4 @@ All numbers and guarantees in this document reflect direct verification against 
 
 ---
 
-*End of Methodology Document · Publicly viewable at [`docs/METHODOLOGY.md`](https://github.com/srinathdoggala-tech/founderreach-ai/blob/main/docs/METHODOLOGY.md) · Licensed under [MIT](../LICENSE) (Copyright © 2026 Ross Dmello, extended for FounderReach AI).*
+*End of Methodology Document · Publicly viewable at [`docs/METHODOLOGY.md`](https://github.com/srinathdoggala-tech/founderreach-ai/blob/main/docs/METHODOLOGY.md) · Licensed under [MIT](../LICENSE) (Copyright © 2026 Srinath Doggala · Original base Copyright © 2026 Ross Dmello).*
