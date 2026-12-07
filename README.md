@@ -19,6 +19,7 @@ A local-first, test-safe startup discovery, deterministic founder-matching, and 
   <a href="https://sqlite.org"><img src="https://img.shields.io/badge/SQLite-Local_DB-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" /></a>
 </p>
 <p>
+  <a href="https://founderreach-ai.vercel.app"><img src="https://img.shields.io/badge/Live_App-founderreach--ai.vercel.app-000000?style=flat-square&logo=vercel&logoColor=white" alt="Live on Vercel" /></a>
   <a href="backend/tests"><img src="https://img.shields.io/badge/Backend_Tests-225_Passing-10B981?style=flat-square" alt="225 Tests Passing" /></a>
   <a href="frontend/"><img src="https://img.shields.io/badge/Frontend_Build-Clean_(tsc_+_vite)-6D28D9?style=flat-square" alt="Frontend Build Clean" /></a>
   <a href="#safety--security-guarantees"><img src="https://img.shields.io/badge/Delivery_Mode-Test_Send_Only-0F172A?style=flat-square" alt="Test Send Only" /></a>
@@ -333,6 +334,14 @@ erDiagram
 ```
 
 </details>
+
+---
+
+## 🌐 Live Vercel Deployment
+
+- **Hosted Application:** [https://founderreach-ai.vercel.app](https://founderreach-ai.vercel.app)
+- **Live OpenAPI / Health Check:** [https://founderreach-ai.vercel.app/api/health](https://founderreach-ai.vercel.app/api/health)
+- **Architecture on Vercel:** Deployed via [`vercel.json`](vercel.json) multi-service routing (`services.frontend` Vite SPA + `services.backend` FastAPI Python runtime on `/api/*`). On hosted serverless without an external `DATABASE_URL`, SQLite runs in writable `/tmp/finimatic.db` per container instance — click **1-Click Demo Workspace Setup** or **Seed Curated Startups (34)** after cold starts to explore the curated directory immediately.
 
 ---
 
