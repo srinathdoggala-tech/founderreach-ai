@@ -15,37 +15,38 @@ Early-career engineers (students and recent graduates) struggle to reach Indian 
 FounderReach AI is a test-only, student-facing outreach tool that solves this end-to-end without paid APIs, without fabricated founder data, and without sending real emails to founders.
 
 ### Existing open-source base and its license
-The project is built on **Finimatic**, a pre-existing cold-email operations system owned by the author (Ross Dmello). It is **not** an external open-source dependency; it is the existing codebase into which the FounderReach module was added.
+
+FounderReach AI was developed by extending the public open-source **Finimatic Email Ops** repository by Ross Dmello. The original MIT license and copyright attribution have been retained. I implemented the FounderReach-specific modules; the underlying Finimatic infrastructure (database session, crypto, AI gateway, SMTP adapter, policy gates, audit service, settings service, contacts router, and frontend shell/app/api client) was reused from the original repository and is not my original work.
 
 - **License:** MIT License (Copyright 2026 Ross Dmello). Permits use, copy, modify, merge, publish, distribute, sublicense, and sell, provided the copyright and permission notice are included. Provided "as is" without warranty.
 
-### Components reused vs. implemented
+### Original vs. my implementation
 
-**Reused from existing Finimatic codebase (not rewritten):**
-- `backend/app/main.py` — FastAPI app root and lifespan (router mounts added only; routes/lifespan unchanged)
+**Reused from Finimatic (not my original code):**
+- `backend/app/main.py` — FastAPI app root and lifespan (FounderReach router mounts added only)
 - `backend/app/db/session.py` — `get_db` dependency, `configure_database`, `init_db`
 - `backend/app/core/crypto.py` — Fernet encrypt/decrypt
 - `backend/app/ai/gateway.py` — `AIGateway` (available but FounderReach matching is deterministic; no LLM calls used)
 - `backend/app/ai/groq_pool.py`, `groq_scheduler.py` — Groq key pool (not used by FounderReach)
 - `backend/app/ai/gemini_pool.py`, `gemini_scheduler.py` — Gemini key pool (not used by FounderReach)
-- `backend/app/send/smtp_adapter.py` — `GmailAdapter`, `default_transport`, `is_live_send_allowed` (test-only mode enforced)
+- `backend/app/send/smtp_adapter.py` — `GmailAdapter`, `default_transport`, `is_live_send_allowed`
 - `backend/app/send/policy.py` — `PolicyDecision` gates
 - `backend/app/audit/service.py` — `emit_event()`
 - `backend/app/settings/service.py` — `get_value`, `set_value`, `seed_settings`
 - `backend/app/contacts/router.py` — existing contact CRUD (startups deliberately not converted to contacts)
-- `frontend/src/App.tsx` — shell app (FounderReach tabs + `AssistantWidget` mounted as last child)
+- `frontend/src/App.tsx` — shell app (FounderReach tabs added; `AssistantWidget` mounted as last child)
 - `frontend/src/api/client.ts` — fetch patterns (FounderReach endpoints added)
 
-**Implemented for FounderReach AI:**
-- `backend/app/profile/resume_parser.py` — PDF/DOCX text extraction, deterministic section/field parsing, confidence scoring
+**Implemented by me for FounderReach AI:**
+- `backend/app/profile/resume_parser.py` — PDF/DOCX text extraction, deterministic parsing, confidence scoring
 - `backend/app/profile/router.py` — profile CRUD, sample profile, resume parse/upload, settings sync
-- `backend/app/startups/router.py` — startup/founder CRUD, CSV import/export, search/filter/pagination/sort, seed endpoint
+- `backend/app/startups/router.py` — startup/founder CRUD, CSV import/export, search/filter/pagination/sort, seed
 - `backend/app/startups/seed_data.py` — 34 curated Indian startups with founder records and source URLs
-- `backend/app/matching/service.py` — deterministic 30/25/20/15/10 match scoring, breakdown, reasons, missing info
-- `backend/app/matching/router.py` — match list/recompute/patch, draft creation/update/regenerate/test-send, status history
+- `backend/app/matching/service.py` — deterministic 30/25/20/15/10 match scoring, breakdown, reasons
+- `backend/app/matching/router.py` — match list/recompute/patch, drafts, test-send, status history
 - `backend/app/overview/router.py` — overview metrics from live DB counts
-- `backend/app/db/migrations/versions/0004_founderreach_tables.py` — `student_profiles`, `startups`, `founder_matches`, `test_outbox_emails`
-- `backend/app/db/migrations/versions/0005_founderreach_features.py` — `founders`, `outreach_status_events`, `founder_outreach_drafts`, added columns
+- `backend/app/db/migrations/versions/0004_founderreach_tables.py` — new FounderReach tables
+- `backend/app/db/migrations/versions/0005_founderreach_features.py` — founders, drafts, status events
 - `backend/tests/test_resume_parser.py`, `test_milestone1_foundation.py`, `test_milestone2_founderreach.py`
 - `frontend/src/features/{profile,discover,matches,founders,studio,tracker,overview,database,settings,layout,floating-assistant}/` — all FounderReach UI panels
 - `frontend/src/api/types.ts` — FounderReach TypeScript types
@@ -95,7 +96,22 @@ FounderReach **does not find or verify founder emails for outreach**. Founder em
 - The `to-contact` conversion endpoint (`POST /api/startups/{id}/to-contact`) returns `409` unless a publicly published, verified founder email exists — which never happens in the curated dataset. This deliberately prevents unverified emails from entering the contact pool.
 
 ### Cost
-$0. No paid email-finding or verification services were used or integrated.
+**Actual assignment expenditure: $0.** No paid email-finding or verification services were used or integrated.
+
+**Future operational costs (not incurred for this assignment):** If founder email discovery is added in a later phase, costs would depend on provider pricing and volume — for example, per-search or per-verification fees from a business-email discovery provider and an email verification provider. No provider prices are quoted here because no paid service was evaluated or used, and no per-1,000-founders cost can be honestly stated without selecting a provider.
+
+### Future founder-email discovery and verification workflow (proposed, not implemented)
+
+If founder outreach is ever enabled beyond test-only mode, the following workflow would be used. None of these steps were performed for this assignment:
+
+1. **Check official startup contact pages** — visit each startup's official website (already stored as `website_url`) and look for a contact, press, or team page listing founder email addresses.
+2. **Check public founder profiles** — review publicly listed founder profiles (e.g. LinkedIn, company about pages, Y Combinator directory) for any email the founder has chosen to publish.
+3. **Identify the company's official email domain** — derive the domain from the startup's `website_url` (e.g. `razorpay.com`).
+4. **Use a business-email discovery provider (optional)** — if no email is published, a paid discovery service could suggest likely founder addresses based on the domain and founder name. These would be treated as *inferred*, never verified.
+5. **Verify discovered addresses independently** — run any discovered address through an email verification provider before considering it deliverable.
+6. **Store provider, source, verification date, and confidence** — record which provider discovered the address, which source page it was found on, the verification date, and an explicit confidence level (`publicly_published`, `independently_verified`, `inferred_unverified`, or `unknown`).
+7. **Never mark inferred addresses as verified** — an address suggested by a discovery tool but not confirmed by a verification provider remains `inferred_unverified` and cannot be used for live sending.
+
 
 ---
 
