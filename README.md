@@ -505,7 +505,7 @@ See [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) for full methodology notes, [`d
 
 ## 📄 Attribution & License
 
-FounderReach AI extends the open-source **Finimatic Email Ops** project by **Ross Dmello**. The original MIT license and copyright notice are preserved verbatim in [`LICENSE`](LICENSE).
+ The original MIT license and copyright notice are preserved verbatim in [`LICENSE`](LICENSE).
 
 <details>
 <summary><strong>Module Provenance Breakdown (Reused vs. Newly Built)</strong></summary>
