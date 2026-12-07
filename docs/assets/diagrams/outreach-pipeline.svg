@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="FounderReach AI Safety-Gated 9-Status Outreach Pipeline">
+  <rect width="960" height="320" rx="16" fill="#f8fafc"/>
+  <rect x="1" y="1" width="958" height="318" rx="15" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <text x="34" y="42" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="700">Safety-Gated 9-Status Outreach Pipeline</text>
+  <text x="34" y="64" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">Every transition writes an immutable OutreachStatusEvent row; external founder emails stay blocked by default</text>
+
+  <!-- Row 1: Automatic / Sandboxed Stage 1 -> 5 -->
+  <rect x="34" y="92" width="144" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="106" y="116" text-anchor="middle" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">1. Discovered</text>
+  <text x="106" y="134" text-anchor="middle" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Source URL verified</text>
+
+  <path d="M 182 120 L 204 120" stroke="#7c3aed" stroke-width="2" fill="none"/>
+  <polygon points="204,115 212,120 204,125" fill="#7c3aed"/>
+
+  <rect x="214" y="92" width="144" height="56" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="286" y="116" text-anchor="middle" fill="#4c1d95" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">2. Matched</text>
+  <text x="286" y="134" text-anchor="middle" fill="#6d28d9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">100-pt fit rubric</text>
+
+  <path d="M 362 120 L 384 120" stroke="#7c3aed" stroke-width="2" fill="none"/>
+  <polygon points="384,115 392,120 384,125" fill="#7c3aed"/>
+
+  <rect x="394" y="92" width="144" height="56" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="466" y="116" text-anchor="middle" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">3. Drafted</text>
+  <text x="466" y="134" text-anchor="middle" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">facts_used pinned</text>
+
+  <path d="M 542 120 L 564 120" stroke="#7c3aed" stroke-width="2" fill="none"/>
+  <polygon points="564,115 572,120 564,125" fill="#7c3aed"/>
+
+  <rect x="574" y="92" width="160" height="56" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="654" y="116" text-anchor="middle" fill="#065f46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">4. Reviewed (Gate)</text>
+  <text x="654" y="134" text-anchor="middle" fill="#047857" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Human approval req.</text>
+
+  <path d="M 738 120 L 760 120" stroke="#7c3aed" stroke-width="2" fill="none"/>
+  <polygon points="760,115 768,120 760,125" fill="#7c3aed"/>
+
+  <rect x="770" y="92" width="156" height="56" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="848" y="116" text-anchor="middle" fill="#1e3a8a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">5. Test Sent</text>
+  <text x="848" y="134" text-anchor="middle" fill="#1d4ed8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Own email / FakeTransport</text>
+
+  <!-- Connector down to Row 2 -->
+  <path d="M 848 152 L 848 172 L 106 172 L 106 190" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" fill="none"/>
+  <polygon points="101,188 106,196 111,188" fill="#64748b"/>
+
+  <!-- Row 2: Manual Human-Tracked 6 -> 9 -->
+  <rect x="34" y="198" width="180" height="56" rx="10" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="124" y="222" text-anchor="middle" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">6. Contacted (Manual)</text>
+  <text x="124" y="240" text-anchor="middle" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">External LinkedIn / email log</text>
+
+  <path d="M 218 226 L 244 226" stroke="#475569" stroke-width="1.8" fill="none"/>
+  <polygon points="244,221 252,226 244,231" fill="#475569"/>
+
+  <rect x="254" y="198" width="180" height="56" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="344" y="222" text-anchor="middle" fill="#065f46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">7. Replied (Manual)</text>
+  <text x="344" y="240" text-anchor="middle" fill="#047857" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Logged with audit note</text>
+
+  <path d="M 438 226 L 464 226" stroke="#475569" stroke-width="1.8" fill="none"/>
+  <polygon points="464,221 472,226 464,231" fill="#475569"/>
+
+  <rect x="474" y="198" width="196" height="56" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="572" y="222" text-anchor="middle" fill="#92400e" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">8. Follow-up Required</text>
+  <text x="572" y="240" text-anchor="middle" fill="#b45309" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Reminder queued in tracker</text>
+
+  <path d="M 674 226 L 700 226" stroke="#475569" stroke-width="1.8" fill="none"/>
+  <polygon points="700,221 708,226 700,231" fill="#475569"/>
+
+  <rect x="710" y="198" width="216" height="56" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+  <text x="818" y="222" text-anchor="middle" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">9. Closed</text>
+  <text x="818" y="240" text-anchor="middle" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11">Outcome archived cleanly</text>
+
+  <!-- Safety Lock Bar -->
+  <rect x="34" y="270" width="892" height="32" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="480" y="290" text-anchor="middle" fill="#991b1b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">HARD SAFETY LOCK: External founder emails &amp; unreviewed drafts return HTTP 409 · Zero live bulk SMTP delivery</text>
+</svg>

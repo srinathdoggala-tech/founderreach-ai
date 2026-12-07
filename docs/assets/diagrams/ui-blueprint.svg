@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="FounderReach AI SaaS Workspace Blueprint">
+  <rect width="960" height="440" rx="16" fill="#e2e8f0"/>
+  <rect x="12" y="12" width="936" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+
+  <!-- Left Dark Navy Sidebar -->
+  <path d="M 12 24 Q 12 12 24 12 L 210 12 L 210 428 L 24 428 Q 12 428 12 416 Z" fill="#0f172a"/>
+  <circle cx="38" cy="40" r="10" fill="#7c3aed"/>
+  <text x="56" y="45" fill="#f8fafc" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">FounderReach AI</text>
+  <text x="28" y="64" fill="#94a3b8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Test-Only Mode Locked</text>
+
+  <!-- 9 Sidebar Items -->
+  <rect x="24" y="84" width="172" height="30" rx="6" fill="#4c1d95"/>
+  <text x="36" y="103" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700">1. Overview</text>
+  <text x="36" y="135" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">2. My Profile</text>
+  <text x="36" y="164" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">3. Discover Startups (34)</text>
+  <text x="36" y="193" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">4. Founder Matches (62)</text>
+  <text x="36" y="222" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">5. Founder Profiles (62)</text>
+  <text x="36" y="251" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">6. Email Studio</text>
+  <text x="36" y="280" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">7. Outreach Tracker</text>
+  <text x="36" y="309" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">8. Database &amp; Audit</text>
+  <text x="36" y="338" fill="#cbd5e1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12">9. Settings</text>
+
+  <rect x="24" y="382" width="172" height="32" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="0.8"/>
+  <text x="110" y="402" text-anchor="middle" fill="#6ee7b7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">Live SQLite + FastAPI</text>
+
+  <!-- Main Light Workspace Header -->
+  <text x="234" y="44" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="800">Workspace Blueprint (UI + Live DB Telemetry)</text>
+  <rect x="780" y="26" width="144" height="24" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1"/>
+  <text x="852" y="42" text-anchor="middle" fill="#6d28d9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">TEST-ONLY LOCKED</text>
+
+  <!-- 4 Live Metric Cards -->
+  <rect x="234" y="68" width="162" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="248" y="88" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Total Startups</text>
+  <text x="248" y="118" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">34</text>
+
+  <rect x="410" y="68" width="162" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="424" y="88" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Sourced Founders</text>
+  <text x="424" y="118" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">62</text>
+
+  <rect x="586" y="68" width="162" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="600" y="88" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">High-Match (&gt;=72)</text>
+  <text x="600" y="118" fill="#6d28d9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">25</text>
+
+  <rect x="762" y="68" width="162" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="776" y="88" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Profile Completion</text>
+  <text x="776" y="118" fill="#059669" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">100%</text>
+
+  <!-- Bottom Split: Match Card & Email Studio Provenance Card -->
+  <rect x="234" y="152" width="338" height="258" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="252" y="178" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Founder Match · Groww (84/100)</text>
+  <text x="252" y="198" fill="#6d28d9" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700">WHAT YOU HAVE IN COMMON</text>
+  <rect x="252" y="208" width="90" height="20" rx="10" fill="#ecfdf5"/>
+  <text x="297" y="222" text-anchor="middle" fill="#065f46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Python + FastAPI</text>
+  <rect x="348" y="208" width="84" height="20" rx="10" fill="#ecfdf5"/>
+  <text x="390" y="222" text-anchor="middle" fill="#065f46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Fintech Stack</text>
+  <rect x="438" y="208" width="114" height="20" rx="10" fill="#f5f3ff"/>
+  <text x="495" y="222" text-anchor="middle" fill="#5b21b6" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600">Email: unknown</text>
+
+  <text x="252" y="252" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">Skill Overlap (30/30)</text>
+  <rect x="252" y="259" width="302" height="7" rx="4" fill="#e2e8f0"/>
+  <rect x="252" y="259" width="302" height="7" rx="4" fill="#7c3aed"/>
+
+  <text x="252" y="286" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">Project Relevance (21/25)</text>
+  <rect x="252" y="293" width="302" height="7" rx="4" fill="#e2e8f0"/>
+  <rect x="252" y="293" width="252" height="7" rx="4" fill="#4f46e5"/>
+
+  <text x="252" y="320" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="600">Industry &amp; Goal Fit (24/35)</text>
+  <rect x="252" y="327" width="302" height="7" rx="4" fill="#e2e8f0"/>
+  <rect x="252" y="327" width="208" height="7" rx="4" fill="#6366f1"/>
+
+  <rect x="252" y="352" width="302" height="40" rx="6" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="264" y="370" fill="#9a3412" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">Missing info separated:</text>
+  <text x="264" y="384" fill="#c2410c" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5">Founder direct email not published externally</text>
+
+  <!-- Right Panel: Fact-Grounded Email Studio -->
+  <rect x="586" y="152" width="338" height="258" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="604" y="178" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Fact-Grounded Email Studio</text>
+  <rect x="604" y="192" width="302" height="76" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="616" y="210" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">Subject: Exploring Backend Eng at Groww</text>
+  <text x="616" y="229" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5">Hi Lalit, I saw Groww's Bengaluru stack &amp; built</text>
+  <text x="616" y="245" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5">LedgerFlow (FastAPI payment ledger)...</text>
+
+  <text x="604" y="288" fill="#0f172a" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700">Facts Used &amp; Provenance Badges</text>
+  <rect x="604" y="298" width="144" height="20" rx="4" fill="#f5f3ff"/>
+  <text x="612" y="312" fill="#5b21b6" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">ycombinator.com/companies/groww</text>
+  <rect x="754" y="298" width="118" height="20" rx="4" fill="#ecfdf5"/>
+  <text x="762" y="312" fill="#065f46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10">Candidate Resume Project</text>
+
+  <rect x="604" y="332" width="126" height="30" rx="6" fill="#6d28d9"/>
+  <text x="667" y="351" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700">Save as Reviewed</text>
+
+  <rect x="740" y="332" width="166" height="30" rx="6" fill="#0f172a"/>
+  <text x="823" y="351" text-anchor="middle" fill="#ffffff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700">Test Send (Own Email)</text>
+
+  <text x="604" y="386" fill="#64748b" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10.5">Zero bulk sending · Zero real founder inbox writes</text>
+</svg>
