@@ -21,9 +21,15 @@ def _normalize_database_url(url: str) -> str:
     return url
 
 
+def _default_sqlite_url() -> str:
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/finimatic.db"
+    return "sqlite:///./finimatic.db"
+
+
 def configure_database(database_url: str | None = None):
     global _engine
-    url = _normalize_database_url(database_url or os.getenv("DATABASE_URL", "sqlite:///./finimatic.db"))
+    url = _normalize_database_url(database_url or os.getenv("DATABASE_URL") or _default_sqlite_url())
     if url.startswith("sqlite:///"):
         db_path = url.removeprefix("sqlite:///")
         if db_path and db_path != ":memory:":
@@ -139,6 +145,8 @@ def _apply_lightweight_migrations() -> None:
 def SessionLocal() -> Session:
     if _engine is None:
         configure_database()
+        if os.getenv("VERCEL"):
+            init_db()
     return _SessionMaker()
 
 

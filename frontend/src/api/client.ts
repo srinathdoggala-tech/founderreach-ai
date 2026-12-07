@@ -16,7 +16,14 @@ import type {
   TestOutboxEmail,
 } from "./types";
 
-const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const BASE_URL = (
+  rawApiUrl !== undefined && rawApiUrl !== ""
+    ? rawApiUrl
+    : import.meta.env.DEV
+      ? "http://localhost:8000"
+      : ""
+).replace(/\/+$/, "");
 
 export function getApiBaseUrl(): string {
   return BASE_URL;

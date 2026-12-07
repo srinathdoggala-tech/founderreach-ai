@@ -34,19 +34,23 @@ def get_fernet_key() -> str:
 
     generated = Fernet.generate_key().decode("utf-8")
     env_path = _backend_root() / ".env"
-    if env_path.exists():
-        lines = env_path.read_text(encoding="utf-8").splitlines()
-        replaced = False
-        for index, line in enumerate(lines):
-            if line.strip().startswith("FERNET_KEY="):
-                lines[index] = f"FERNET_KEY={generated}"
-                replaced = True
-                break
-        if not replaced:
-            lines.append(f"FERNET_KEY={generated}")
-        env_path.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
-    else:
-        env_path.write_text(f"FERNET_KEY={generated}\n", encoding="utf-8")
+    if not os.getenv("VERCEL"):
+        try:
+            if env_path.exists():
+                lines = env_path.read_text(encoding="utf-8").splitlines()
+                replaced = False
+                for index, line in enumerate(lines):
+                    if line.strip().startswith("FERNET_KEY="):
+                        lines[index] = f"FERNET_KEY={generated}"
+                        replaced = True
+                        break
+                if not replaced:
+                    lines.append(f"FERNET_KEY={generated}")
+                env_path.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+            else:
+                env_path.write_text(f"FERNET_KEY={generated}\n", encoding="utf-8")
+        except OSError:
+            pass
     os.environ["FERNET_KEY"] = generated
     return generated
 

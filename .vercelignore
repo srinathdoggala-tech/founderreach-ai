@@ -1,4 +1,10 @@
-backend/
+.venv/
+backend/.venv/
+backend/.env
+backend/*.db
+backend/tests/
+backend/**/__pycache__/
+backend/.pytest_cache/
 docs/
 scripts/
 browser-evidence/
