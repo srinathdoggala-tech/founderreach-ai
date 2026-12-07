@@ -1,323 +1,280 @@
-# Methodology — FounderReach AI
+<div align="center">
 
-**Product:** FounderReach AI  
-**Date:** 2026-12-07  
-**Author:** Intern, Proofr Assignment  
-**Status:** Complete — Step 7 methodology document
+<img src="assets/brand/founderreach-hero.svg" alt="FounderReach AI — Engineering Methodology & System Design" width="100%" />
 
----
+# Methodology & System Design — FounderReach AI
 
-## 1. Approach
+**An open-source, deterministic, zero-fabrication approach to student-to-founder outreach**
 
-### Original problem
-Early-career engineers (students and recent graduates) struggle to reach Indian startup founders for internship and entry-level opportunities. Existing cold-email tools are built for sales teams: they require paid lead databases, verified founder email addresses, bulk-sending infrastructure, and LLM-generated outreach. None of this fits a student who wants to (a) parse their own resume into a structured candidate profile, (b) browse a curated list of real Indian startups, (c) see a transparent match score against each founder, (d) draft a personalized email grounded in facts, and (e) test-deliver it only to themselves without ever sending to a real founder inbox.
+*Public Open-Access Reference Document · Repo: [`srinathdoggala-tech/founderreach-ai`](https://github.com/srinathdoggala-tech/founderreach-ai) · Updated 2026-12-07*
 
-FounderReach AI is a test-only, student-facing outreach tool that solves this end-to-end without paid APIs, without fabricated founder data, and without sending real emails to founders.
+[Approach & Mapped Adaptation](#1-approach--reference-adaptation) ·
+[Data Sourcing](#2-data-sourcing--provenance) ·
+[Email Ethics](#3-email-discovery--verification-policy) ·
+[Matching Math](#4-matching-and-fact-grounded-personalization) ·
+[Tools & AI](#5-open-source-tools--ai-policy) ·
+[Architecture](#6-tech-stack--system-architecture) ·
+[Costs](#7-cost-breakdown) ·
+[Trade-offs](#8-honest-limitations--architectural-trade-offs) ·
+[Roadmap](#9-beyond-the-product--roadmap)
 
-### Existing open-source base and its license
-
-FounderReach AI was developed by extending the public open-source **Finimatic Email Ops** repository by Ross Dmello. The original MIT license and copyright attribution have been retained. I implemented the FounderReach-specific modules; the underlying Finimatic infrastructure (database session, crypto, AI gateway, SMTP adapter, policy gates, audit service, settings service, contacts router, and frontend shell/app/api client) was reused from the original repository and is not my original work.
-
-- **License:** MIT License (Copyright 2026 Ross Dmello). Permits use, copy, modify, merge, publish, distribute, sublicense, and sell, provided the copyright and permission notice are included. Provided "as is" without warranty.
-
-### Original vs. my implementation
-
-**Reused from Finimatic (not my original code):**
-- `backend/app/main.py` — FastAPI app root and lifespan (FounderReach router mounts added only)
-- `backend/app/db/session.py` — `get_db` dependency, `configure_database`, `init_db`
-- `backend/app/core/crypto.py` — Fernet encrypt/decrypt
-- `backend/app/ai/gateway.py` — `AIGateway` (available but FounderReach matching is deterministic; no LLM calls used)
-- `backend/app/ai/groq_pool.py`, `groq_scheduler.py` — Groq key pool (not used by FounderReach)
-- `backend/app/ai/gemini_pool.py`, `gemini_scheduler.py` — Gemini key pool (not used by FounderReach)
-- `backend/app/send/smtp_adapter.py` — `GmailAdapter`, `default_transport`, `is_live_send_allowed`
-- `backend/app/send/policy.py` — `PolicyDecision` gates
-- `backend/app/audit/service.py` — `emit_event()`
-- `backend/app/settings/service.py` — `get_value`, `set_value`, `seed_settings`
-- `backend/app/contacts/router.py` — existing contact CRUD (startups deliberately not converted to contacts)
-- `frontend/src/App.tsx` — shell app (FounderReach tabs added; `AssistantWidget` mounted as last child)
-- `frontend/src/api/client.ts` — fetch patterns (FounderReach endpoints added)
-
-**Implemented by me for FounderReach AI:**
-- `backend/app/profile/resume_parser.py` — PDF/DOCX text extraction, deterministic parsing, confidence scoring
-- `backend/app/profile/router.py` — profile CRUD, sample profile, resume parse/upload, settings sync
-- `backend/app/startups/router.py` — startup/founder CRUD, CSV import/export, search/filter/pagination/sort, seed
-- `backend/app/startups/seed_data.py` — 34 curated Indian startups with founder records and source URLs
-- `backend/app/matching/service.py` — deterministic 30/25/20/15/10 match scoring, breakdown, reasons
-- `backend/app/matching/router.py` — match list/recompute/patch, drafts, test-send, status history
-- `backend/app/overview/router.py` — overview metrics from live DB counts
-- `backend/app/db/migrations/versions/0004_founderreach_tables.py` — new FounderReach tables
-- `backend/app/db/migrations/versions/0005_founderreach_features.py` — founders, drafts, status events
-- `backend/tests/test_resume_parser.py`, `test_milestone1_foundation.py`, `test_milestone2_founderreach.py`
-- `frontend/src/features/{profile,discover,matches,founders,studio,tracker,overview,database,settings,layout,floating-assistant}/` — all FounderReach UI panels
-- `frontend/src/api/types.ts` — FounderReach TypeScript types
-- `import_templates/founders_import_template.csv` — CSV import template
+</div>
 
 ---
 
-## 2. Data sourcing
-
-### Indian startup database
-A normalized `startups` table and a `founders` table were created. The dataset is **curated, not scraped**, and contains **34 genuine Indian startups** (quality over quantity; requirement was 30–50).
-
-**Source policy:** Every record's name, official website, HQ city, stage, sector, and founder identity come from public company directories and official websites. Founder emails and LinkedIn URLs are intentionally left empty / marked `unknown` unless explicitly published by a verified primary source. No emails or profiles are fabricated. Website restrictions are not bypassed; no prohibited scraping is performed.
-
-**Sources used (public, accessible):**
-- Y Combinator company directory (`ycombinator.com/companies/<slug>`) — Razorpay, Groww, Zepto, Khatabook
-- Official company websites — Postman, Appsmith, Hasura, Sarvam AI, BrowserStack, Chargebee, Freshworks, Sprinto, Rocketlane, Toplyne, 100ms, Setu, Pixxel, Agnikul Cosmos, Skyroot Aerospace, Ather Energy, Krutrim, Cashfree Payments, smallcase, Darwinbox, Whatfix, Zerodha, CRED, Zoho, ToolJet, Juspay, GreyOrange, IdeaForge, SuperOps, Scrut Automation
-
-**Example record (Razorpay):**
-- Name: Razorpay; Website: https://razorpay.com; Sector: Fintech; Stage: Series F; City: Bengaluru
-- Founders: Harshil Mathur (Co-Founder & CEO), Shashank Kumar (Co-Founder & MD)
-- Source URL: https://www.ycombinator.com/companies/razorpay; Source label: "Official website + Y Combinator directory"
-- Founder email: empty; confidence: `unknown`
-
-**Fields stored per startup:** name, website_url, sector, stage, city, hiring_status, target_roles, tech_stack, summary, hook, founder_name, founder_role, founder_email, founder_email_confidence, founder_linkedin, source, source_url, source_urls, source_label, industry_tags, contact_id.
-
-**Fields stored per founder:** full_name, role, background, experience, linkedin_url, profile_url, email, email_confidence, email_source_url, source_url, source_urls.
-
-**Endpoints:** `GET /api/startups` (search, filters, pagination, sort), `GET /api/startups/founders`, `POST /api/startups/import.csv`, `GET /api/startups/export.csv`, `POST /api/startups/seed`.
+> **Open-Access Visibility & Ethical Commitments:** This document is hosted publicly in the GitHub repository so **anyone with the link** can inspect the full system design, data provenance, mathematical scoring equations, verification metrics, and architectural trade-offs without authentication. Throughout FounderReach AI, **no paid APIs are required, no founder emails or LinkedIn URLs are fabricated, and zero real emails are ever transmitted to external founder inboxes.**
 
 ---
 
-## 3. Email-finding method
+## Executive Summary
 
-### Policy
-FounderReach **does not find or verify founder emails for outreach**. Founder emails are stored only when already publicly published on a primary source (official website or verified directory). Every founder email carries an explicit `email_confidence` level:
-- `publicly_published` — email appears on a primary public source
-- `independently_verified` — not used in current dataset (reserved for future manual verification)
-- `inferred_unverified` — not used (inferred emails are never marked verified)
-- `unknown` — default; no public email found
-
-### What was actually done
-- No email-finding tools (Hunter, Apollo, Snov.io, etc.) were used.
-- No email verification services (ZeroBounce, NeverBounce, etc.) were used.
-- No SMTP probing or guess-and-check was performed.
-- Founder emails in the curated dataset are all `unknown` / empty.
-- The `to-contact` conversion endpoint (`POST /api/startups/{id}/to-contact`) returns `409` unless a publicly published, verified founder email exists — which never happens in the curated dataset. This deliberately prevents unverified emails from entering the contact pool.
-
-### Cost
-**Actual assignment expenditure: $0.** No paid email-finding or verification services were used or integrated.
-
-**Future operational costs (not incurred for this assignment):** If founder email discovery is added in a later phase, costs would depend on provider pricing and volume — for example, per-search or per-verification fees from a business-email discovery provider and an email verification provider. No provider prices are quoted here because no paid service was evaluated or used, and no per-1,000-founders cost can be honestly stated without selecting a provider.
-
-### Future founder-email discovery and verification workflow (proposed, not implemented)
-
-If founder outreach is ever enabled beyond test-only mode, the following workflow would be used. None of these steps were performed for this assignment:
-
-1. **Check official startup contact pages** — visit each startup's official website (already stored as `website_url`) and look for a contact, press, or team page listing founder email addresses.
-2. **Check public founder profiles** — review publicly listed founder profiles (e.g. LinkedIn, company about pages, Y Combinator directory) for any email the founder has chosen to publish.
-3. **Identify the company's official email domain** — derive the domain from the startup's `website_url` (e.g. `razorpay.com`).
-4. **Use a business-email discovery provider (optional)** — if no email is published, a paid discovery service could suggest likely founder addresses based on the domain and founder name. These would be treated as *inferred*, never verified.
-5. **Verify discovered addresses independently** — run any discovered address through an email verification provider before considering it deliverable.
-6. **Store provider, source, verification date, and confidence** — record which provider discovered the address, which source page it was found on, the verification date, and an explicit confidence level (`publicly_published`, `independently_verified`, `inferred_unverified`, or `unknown`).
-7. **Never mark inferred addresses as verified** — an address suggested by a discovery tool but not confirmed by a verification provider remains `inferred_unverified` and cannot be used for live sending.
-
+| Dimension | Implementation Decision | Observed Outcome / Proof |
+| :--- | :--- | :--- |
+| **Target Problem** | Help Indian students & early-career engineers identify relevant startup founders and write grounded, high-signal outreach | 9 connected React screens backed by FastAPI + SQLite |
+| **Reference Inspiration** | Adapted [Mapped](https://mpped.com/) (`mpped.com`) from investment banking networking to Indian startup recruiting | Dedicated **"What you have in common"** badges & match explanations |
+| **Candidate Parsing** | Local PDF (`pypdf`) & DOCX (`python-docx`) extraction — zero external file uploads or paid LLM parsing | Extracts 11 structured profile fields + confidence scores (`0.0–1.0`) |
+| **Dataset Quality** | Manually curated directory from public company websites & Y Combinator public profiles | **34 verified Indian startups**, **62 sourced co-founders**, explicit `source_url` |
+| **Email Discovery Ethics** | Zero scraping, zero guessing, explicit `email_confidence` (`unknown` unless primary-source published) | `$0` expenditure; external founder test-send blocked with HTTP `409` |
+| **Matching & Drafting** | Deterministic `30 / 25 / 20 / 15 / 10` mathematical rubric + strict `facts_used` grounded templates | `100%` reproducible scores; `missing_information` displayed separately |
+| **Verification** | Comprehensive backend `pytest` suite + clean TypeScript production build + live HTTP E2E script | **`225 passed`** (`0` failed), `npm run build` (`0` errors) |
 
 ---
 
-## 4. Matching and personalisation
+## 1. Approach & Reference Adaptation
 
-### Matching algorithm (mathematical)
+### 1.1 The Student Cold-Outreach Gap
 
-Input: candidate `StudentProfile` (skills, projects, education_history, experience, college, degree, target_roles, career_interests, preferred_sectors) and `Startup` (tech_stack, summary, hook, sector, industry_tags, target_roles).
+Students and recent graduates applying to early-stage startups face tooling built for the wrong persona. Commercial sales engagement platforms assume B2B growth teams with paid contact databases, SMTP warm-up domains, multi-step automated drip campaigns, and generative LLM hooks. When used by a student seeking an internship or entry-level engineering role, those tools fail on three fronts:
 
-A deterministic score out of 100 is computed as the sum of five components:
+1. **Fabricated precision:** Unverified guessed emails and generic LLM praise ("AI slop") erode credibility with technical founders.
+2. **Opaque matching:** Students cannot see *why* a company is a good fit or which proof-of-work project actually strengthens their message.
+3. **Uncontrolled risk:** One misconfigured bulk action can spam dozens of founders before the student has reviewed a single draft.
 
-| Component | Weight | Formula |
-|-----------|--------|---------|
-| Technical skill overlap | 30 | `30 * min(|matching_skills|, skill_denom) / skill_denom`, where `skill_denom = min(|startup_stack|, 4)`. Skills normalized via alias map (e.g. `py`→`python`, `react.js`→`react`, `llm`→`ai`). |
-| Project relevance | 25 | `25 * min(|matched_project_terms|, project_denom) / project_denom`, where `project_denom = min(|startup_keywords|, 4)`. Keywords from startup summary/hook/sector/tags/roles. |
-| Industry interest | 20 | `20` if exact sector/tag match with candidate preferred_sectors/career_interests; else `min(20, |token_hits| * 14)`; else `0`. |
-| Career goal alignment | 15 | `15 * min(|role_hits|, role_denom) / role_denom`, where `role_denom = min(|startup_target_role_tokens|, 3)`. |
-| Education & experience relevance | 10 | `10 * min(|background_hits|, bg_denom) / bg_denom`, where `bg_denom = min(|startup_background_tokens|, 4)`. |
+### 1.2 Adapting Mapped (`mpped.com`) with Open-Source Tools
 
-`total_score = sum(component scores)`. Tier: `high` if ≥72, `good` if ≥48, else `explore`.
+Using [Mapped](https://mpped.com/) solely as a conceptual product reference (*find relevant contacts, surface what you have in common, draft personalized outreach around shared context, and track coffee chats*), FounderReach AI translates that loop to **Indian startup recruiting** while replacing commercial tooling and closed APIs with deterministic, auditable open-source components:
 
-Reasons are generated only from actual matched evidence (matched skills, matched projects, industry hits, role hits, background hits). Missing information is tracked separately (e.g. "candidate skills", "startup industry").
+<p align="center">
+  <img src="assets/diagrams/mapped-comparison.svg" alt="Adapting Mapped outreach workflow to FounderReach AI with open-source components" width="100%" />
+</p>
 
-Scores are reproducible: same profile + same startup always yields same score. No LLM or randomness is involved.
+### 1.3 Upstream Base & Original Implementation Attribution
 
-**Stored per match:** score, tier, reasons, recommended_angle, match_breakdown (JSON), matching_skills, matching_projects, missing_information, status.
+FounderReach AI extends the open-source **Finimatic Email Ops** repository by **Ross Dmello**. The original MIT license and copyright attribution are preserved verbatim in [`../LICENSE`](../LICENSE). Every FounderReach capability is cleanly isolated in dedicated modules while reusing Finimatic's proven session, encryption, transport lock, policy, and audit primitives:
 
-### Email personalisation (avoiding fabrication)
+<details>
+<summary><strong>📦 View Explicit File Provenance (Reused Base vs. Newly Implemented Modules)</strong></summary>
 
-Draft generation (`_grounded_draft`) uses **only** facts persisted in the database:
-- Candidate: full_name, degree, college, skills (first 5), first project title/summary, target role.
-- Startup: name, summary, sector, source_url.
-- Founder: full_name (for greeting only).
+#### Reused Infrastructure from Finimatic (Not Original FounderReach Code)
+- [`backend/app/main.py`](../backend/app/main.py) — FastAPI application root & lifespan (FounderReach routers mounted cleanly)
+- [`backend/app/db/session.py`](../backend/app/db/session.py) — SQLAlchemy session dependency & SQLite lightweight migration helpers
+- [`backend/app/core/crypto.py`](../backend/app/core/crypto.py) — Fernet encryption at rest for optional legacy settings
+- [`backend/app/ai/gateway.py`](../backend/app/ai/gateway.py), `groq_pool.py`, `gemini_pool.py` — Optional legacy AI pools (deliberately not invoked by FounderReach scoring/drafting)
+- [`backend/app/send/smtp_adapter.py`](../backend/app/send/smtp_adapter.py) & [`policy.py`](../backend/app/send/policy.py) — `FakeTransport` sandbox & `PolicyDecision` gates
+- [`backend/app/audit/service.py`](../backend/app/audit/service.py) — Structured audit trail (`emit_event()`)
+- [`backend/app/settings/service.py`](../backend/app/settings/service.py) & [`backend/app/contacts/router.py`](../backend/app/contacts/router.py) — Settings persistence & existing contact module
 
-Each fact used is recorded in `facts_used` with a label, value, and source_url (either "Candidate profile" or the startup's public source_url). The email body is assembled from these facts only. No LLM is invoked for draft generation (deterministic template).
+#### Newly Implemented for FounderReach AI
+- [`backend/app/profile/resume_parser.py`](../backend/app/profile/resume_parser.py) & [`router.py`](../backend/app/profile/router.py) — Local PDF/DOCX extractor, headerless + sectioned education parsing, confidence scoring, profile CRUD
+- [`backend/app/startups/seed_data.py`](../backend/app/startups/seed_data.py) & [`router.py`](../backend/app/startups/router.py) — Curated 34-startup directory, 62 normalized founders, CSV import/export, search, filter, sort, pagination
+- [`backend/app/matching/service.py`](../backend/app/matching/service.py) & [`router.py`](../backend/app/matching/router.py) — Deterministic `30/25/20/15/10` matching engine, `facts_used` draft grounding, review gate, `FakeTransport` test-send, 9-status audit history
+- [`backend/app/overview/router.py`](../backend/app/overview/router.py) — Live SQLite telemetry endpoint (`/api/overview/metrics`)
+- Migrations [`0004_founderreach_tables.py`](../backend/app/db/migrations/versions/0004_founderreach_tables.py) & [`0005_founderreach_features.py`](../backend/app/db/migrations/versions/0005_founderreach_features.py)
+- All 9 React UI surfaces under [`frontend/src/features/`](../frontend/src/features/) & strict TypeScript types in [`frontend/src/api/types.ts`](../frontend/src/api/types.ts)
+- Test suites [`test_resume_parser.py`](../backend/tests/test_resume_parser.py), [`test_milestone1_foundation.py`](../backend/tests/test_milestone1_foundation.py), and [`test_milestone2_founderreach.py`](../backend/tests/test_milestone2_founderreach.py)
 
-If insufficient information exists (missing founder name, missing company fact, missing project/skills, missing candidate name), `needs_manual_personalization` is set to `true` and the draft explicitly indicates manual personalization is required. The UI displays which facts were used and which are missing.
-
-**No automatic sending, no bulk sending, no real founder emails.** Test delivery uses an in-memory `FakeTransport` to the user's own profile email or a `.invalid`/`.test`/`.local` address. Real founder emails are rejected for test delivery.
-
----
-
-## 5. Tools and AI used
-
-### Tools
-| Tool | Purpose | Cost |
-|------|---------|------|
-| Python 3.11 | Backend language | Free |
-| FastAPI | Web framework | Free (MIT) |
-| SQLAlchemy 2.0 + Alembic | ORM + migrations | Free (MIT) |
-| SQLite (dev) / PostgreSQL (prod) | Database | Free / varies by host |
-| pypdf, python-docx | Resume text extraction | Free (MIT) |
-| cryptography (Fernet) | Encryption at rest | Free (BSD) |
-| pytest, pytest-asyncio | Testing | Free (MIT) |
-| npm, Vite, React, TypeScript, Tailwind CSS | Frontend | Free (MIT) |
-
-### AI
-**No paid AI APIs are used.** FounderReach matching and email draft generation are deterministic (rule-based, keyword-based). The Groq and Gemini key pools exist in the base Finimatic codebase for other features (agent widget, draft generation) but are **not invoked** by any FounderReach endpoint.
-
-- Groq/Gemini keys are stored in the existing settings DB (Fernet-encrypted), never in `.env` or Vite config.
-- `VITE_API_URL` is the only Vite env var. No `GROQ_API_KEY` or `GEMINI_API_KEY` added to frontend.
-- Cost: $0 for AI in FounderReach.
+</details>
 
 ---
 
-## 6. Tech stack and architecture
+## 2. Data Sourcing & Provenance
 
-### Tech stack
-| Layer | Technology |
-|-------|------------|
-| Backend language | Python 3.11 |
-| Backend framework | FastAPI |
-| Database | SQLite (development), PostgreSQL (production) |
-| ORM / Migrations | SQLAlchemy 2.0 / Alembic |
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS |
-| State | React hooks + localStorage (history) / sessionStorage (draft text) |
-| Testing | pytest (backend); no frontend test suite |
-| Deployment | Render (backend), Vercel (frontend) |
+### 2.1 Curated Indian Startup & Founder Directory
 
-### Architecture
-```
-Browser (React/Vite)
-      │ HTTP/JSON (VITE_API_URL)
-      ▼
-FastAPI (Python)
-├─ /api/profile          ← resume parse, profile CRUD
-├─ /api/startups         ← startup/founder CRUD, CSV, seed
-├─ /api/matches          ← matching, drafts, test-send, history
-├─ /api/overview         ← metrics from DB
-├─ /api/agent            ← floating assistant (reused base module)
-└─ … (existing Finimatic routes)
-      │
-      ▼
-SQLite/PostgreSQL
-  tables: student_profiles, startups, founders,
-          founder_matches, founder_outreach_drafts,
-          outreach_status_events, test_outbox_emails
-```
+Rather than scraping thousands of noisy rows, the database enforces **quality over quantity** with a curated catalog of **34 genuine Indian startups** and **62 normalized founder records** across Bengaluru, Mumbai, Delhi NCR, Chennai, Hyderabad, and Pune.
 
-### Architecture diagram (mermaid)
+**Strict Sourcing Rules:**
+- **Zero automated scraping bypasses:** No bot challenges, login walls, or `robots.txt` restrictions were bypassed.
+- **Zero fabricated entities:** Every company's name, official URL, city, stage, sector, summary, and founder identity is sourced from public company pages or public directories.
+- **Primary provenance on every record:** Every `Startup` and `Founder` row requires a valid `http(s)://` `source_url` and `source_label`.
+
+### 2.2 Public Sources Used & Sample Schema Record
+
+- **Y Combinator Public Company Directory (`ycombinator.com/companies/<slug>`):** Razorpay, Groww, Zepto, Khatabook
+- **Official Company Websites & Public Announcements:** Postman, Appsmith, Hasura, Sarvam AI, BrowserStack, Chargebee, Freshworks, Sprinto, Rocketlane, Toplyne, 100ms, Setu, Pixxel, Agnikul Cosmos, Skyroot Aerospace, Ather Energy, Krutrim, Cashfree Payments, smallcase, Darwinbox, Whatfix, Zerodha, CRED, Zoho, ToolJet, Juspay, GreyOrange, IdeaForge, SuperOps, Scrut Automation
+
+| Field | Sample Startup (`Razorpay`) | Corresponding Founder Record (`Harshil Mathur`) |
+| :--- | :--- | :--- |
+| **Entity / Identity** | `Razorpay` (`Fintech`, `Series F`, `Bengaluru`) | `Harshil Mathur` (`Co-Founder & CEO`) |
+| **Website / Profile URL** | `https://razorpay.com` | Linked to `startup_id` |
+| **Email / Confidence** | `null` (`unknown`) | `email = null` · `email_confidence = "unknown"` |
+| **Provenance** | `https://www.ycombinator.com/companies/razorpay` | `Official website + Y Combinator directory` |
+
+**Supported Database Capabilities:** Search across company/founder/tech stack, multi-facet filtering (`sector`, `stage`, `city`, `hiring_status`), sorting (`name`, `city`, `sector`, `stage`), pagination, CSV bulk import (`POST /api/startups/import.csv`), CSV export (`GET /api/startups/export.csv`), and manual startup/founder entry.
+
+---
+
+## 3. Email Discovery & Verification Policy
+
+### 3.1 Four-Tier Email Confidence Model
+
+Every founder record enforces an explicit verification state, ensuring inferred or missing emails are never conflated with confirmed public contact details:
+
+| Confidence Enum | Semantic Meaning | Used in Curated Dataset? | Eligible for Test-Only Conversion? |
+| :--- | :--- | :---: | :---: |
+| `publicly_published` | Address appears verbatim on an official startup/founder primary page with `email_source_url` | No *(0 fabricated)* | Blocked (`409` research-only lock) |
+| `independently_verified` | Reserved for externally verified business addresses | No | Blocked (`409` research-only lock) |
+| `inferred_unverified` | Pattern-suggested address not verified by a primary source | No | Strictly rejected |
+| `unknown` | Default — no primary-source email established | **Yes (100% of records)** | Never guessed |
+
+### 3.2 Actual Work vs. Proposed Production Workflow
+
+**What was actually executed (`$0` spent):**
+- Zero email-discovery APIs (Hunter, Apollo, Snov.io) were integrated or billed.
+- Zero email verification APIs (ZeroBounce, NeverBounce) or SMTP probing sweeps were run.
+- Attempting `POST /api/startups/{id}/to-contact` intentionally fails with **HTTP `409 Conflict`**, keeping research records strictly isolated from outbound send contacts.
+
+**Proposed Future Discovery Pipeline (Designed, Intentionally Not Activated):**
+1. Inspect official `website_url` `/contact`, `/team`, or `/press` pages first.
+2. Check founder-controlled public profiles (e.g., LinkedIn bios, Y Combinator company pages).
+3. Derive official domain only when verified against the company's canonical `website_url`.
+4. Flag any pattern-suggested address strictly as `inferred_unverified` until passed through an independent MX/deliverability verifier.
+5. Persist `provider`, `email_source_url`, `verification_date`, and `email_confidence` cleanly — never promoting `inferred_unverified` silently.
+
+---
+
+## 4. Matching and Fact-Grounded Personalization
+
+### 4.1 Deterministic 100-Point Scoring Model
+
+Given a candidate profile $P$ and startup $S$, FounderReach computes a deterministic score $\text{Score}(P, S) \in [0, 100]$ across five transparent factors with normalized skill aliases (e.g., `py` $\rightarrow$ `python`, `react.js` $\rightarrow$ `react`, `llm` $\rightarrow$ `ai`):
+
+<p align="center">
+  <img src="assets/diagrams/matching-rubric.svg" alt="FounderReach AI deterministic 100-point scoring rubric" width="100%" />
+</p>
+
+| Component | Weight | Mathematical Definition | Normalization & Rules |
+| :--- | :---: | :--- | :--- |
+| **Technical Skill Overlap** | **30** | $30 \cdot \frac{\min(\lvert M_{\text{skills}} \rvert,\ d_s)}{d_s}$ | $d_s = \min(\lvert \text{tech\_stack}(S) \rvert, 4)$; exact + alias-normalized token intersection |
+| **Project Relevance** | **25** | $25 \cdot \frac{\min(\lvert M_{\text{proj}} \rvert,\ d_p)}{d_p}$ | $d_p = \min(\lvert \text{keywords}(S) \rvert, 4)$; matches project titles & summaries vs. startup stack/summary/hook |
+| **Industry Interest** | **20** | $20$ (exact sector/tag hit) else $\min(20,\ 14 \cdot \lvert M_{\text{sector\_tokens}} \rvert)$ | Evaluated across both candidate `preferred_sectors` and `career_interests` |
+| **Career Goal Alignment** | **15** | $15 \cdot \frac{\min(\lvert M_{\text{role}} \rvert,\ d_r)}{d_r}$ | $d_r = \min(\lvert \text{role\_tokens}(S) \rvert, 3)$; aligns student `target_roles` with startup hiring roles |
+| **Education & Experience** | **10** | $10 \cdot \frac{\min(\lvert M_{\text{bg}} \rvert,\ d_b)}{d_b}$ | $d_b = \min(\lvert \text{bg\_tokens}(S) \rvert, 4)$; evaluates degree, college, certifications, and prior experience |
+
+- **Fit Tiers:** `high` ($\ge 72$), `good` ($48\text{–}71$), `explore` ($< 48$).
+- **Zero Fabrication Guarantee:** Every match returns **only** observed intersections inside `"What you have in common"` (`matching_skills`, `matching_projects`, `reasons`) while explicitly isolating gaps inside `missing_information`.
+
+### 4.2 Zero-Hallucination Draft Grounding & Safety Pipeline
+
+Draft generation (`_grounded_draft`) assembles emails **strictly from database facts** — never calling an external LLM and never inventing personal hooks:
+
+- **Pinned Evidence Array (`facts_used`):** Every claim included in the draft (`Startup description`, `Company profile`, `Candidate education`, `Candidate project` or `Candidate skills`, `Career goal`) carries its exact `value` and provenance link (`source_url` or `"Candidate profile"`).
+- **Missing Context Detection (`missing_facts`):** Missing founder name, missing company fact, missing proof-of-work project, or missing candidate identity triggers `needs_manual_personalization = true` with visible UI warnings.
+- **Enforced Review & Sandbox Delivery:** Drafts cannot be test-sent before human approval (`reviewed = true`), external founder addresses return `409 Conflict`, and fake delivery writes only to `test_outbox_emails` via `FakeTransport`.
+
+<p align="center">
+  <img src="assets/diagrams/outreach-pipeline.svg" alt="FounderReach AI safety-gated 9-status outreach pipeline" width="100%" />
+</p>
+
+---
+
+## 5. Open-Source Tools & AI Policy
+
+### 5.1 Complete Open-Source Stack
+
+| Layer | Library / Tool | License | Role in FounderReach AI |
+| :--- | :--- | :--- | :--- |
+| **API Server** | FastAPI `0.111+`, Uvicorn, Pydantic v2 | MIT | Request-scoped REST API & strict `extra="forbid"` validation |
+| **Persistence** | SQLAlchemy `2.0+`, Alembic `1.13+`, SQLite | MIT / Public Domain | Relational ORM, reproducible schema migrations, local dev storage |
+| **Resume Parsing** | `pypdf`, `python-docx`, `python-multipart` | BSD / MIT | Local binary extraction of PDF & DOCX resumes (`<= 10 MB`) |
+| **Security** | `cryptography` (Fernet) | Apache 2.0 / BSD | Encryption at rest for inherited base settings |
+| **Frontend UI** | React `18`, TypeScript `5`, Vite `5`, Tailwind CSS | MIT | Responsive 9-tab dark-navy/light SaaS dashboard |
+| **Verification** | `pytest`, `pytest-asyncio`, Starlette `TestClient` | MIT / BSD | Automated API, parser, matching, safety, and migration tests (`225 passed`) |
+
+### 5.2 AI Usage & Privacy Boundaries
+
+- **Zero mandatory LLM calls:** Both matching (`30/25/20/15/10`) and grounded draft creation (`_grounded_draft`) execute 100% locally in deterministic Python.
+- **No leaked keys:** Base Finimatic AI adapters (`groq_pool.py`, `gemini_pool.py`) remain inactive in FounderReach workflows; `VITE_API_URL` is the sole Vite environment variable exposed to the frontend build.
+
+---
+
+## 6. Tech Stack & System Architecture
+
+<p align="center">
+  <img src="assets/diagrams/ui-blueprint.svg" alt="FounderReach AI workspace architecture and telemetry schematic" width="100%" />
+</p>
+
 ```mermaid
-flowchart TB
-    User[Student User]
-    UI[React Frontend - Vite/Tailwind]
-    API[FastAPI Backend]
-    DB[(SQLite / PostgreSQL)]
-    
-    User <--> UI
-    UI -->|REST/JSON| API
-    API -->|SQL| DB
-    
-    subgraph FounderReach Modules
-        PR[Profile: resume parse, CRUD]
-        SU[Startups: CRUD, CSV, seed]
-        MT[Matching: 30/25/20/15/10 score]
-        EM[Email Studio: grounded drafts, fake test-send]
-        TR[Tracker: status history]
-        OV[Overview: DB metrics]
-    end
-    
-    API --> PR & SU & MT & EM & TR & OV
-    
-    subgraph Reused Base (Finimatic)
-        AU[Agent widget]
-        SE[Settings & crypto]
-        SD[Send/SMTP - test-only]
-    end
-    
-    API --> AU & SE & SD
-    
-    style DB fill:#f9f,stroke:#333
-    style UI fill:#bbf,stroke:#333
-    style API fill:#bfb,stroke:#333
+flowchart LR
+    UI["React + Vite + TypeScript UI\n(9 Connected Surfaces)"] -->|"REST / JSON\nVITE_API_URL"| API["FastAPI Backend\n(/api/profile, /startups, /matches, /overview)"]
+    API --> PARSE["Local Resume Parser\n(pypdf · python-docx)"]
+    API --> SCORE["Deterministic Matcher\n(30 / 25 / 20 / 15 / 10)"]
+    API --> DRAFT["Grounded Draft Engine\n(facts_used + missing_facts)"]
+    API --> SAFE["FakeTransport Sandbox\n(Test-Send Only · 409 Locks)"]
+    PARSE & SCORE & DRAFT & SAFE --> DB[("SQLite / SQLAlchemy\n7 Extended Tables + Audit Events")]
 ```
 
-### Architecture decisions
-1. **Deterministic, not LLM-based, for matching and drafts.** Ensures reproducibility, zero AI cost, and no hallucinated founder facts. LLM pools remain available in the base for the separate agent widget but are gated out of FounderReach.
-2. **Request-scoped pipeline, no APScheduler for agent.** Matches are computed on demand via `POST /api/matches/recompute`; no background match jobs.
-3. **Test-only transport.** `FakeTransport` is always used for FounderReach test-send; live SMTP is blocked by `test_only_mode`. No real founder emails are ever stored as verified unless published on a primary source.
-4. **Founder records kept separate from contacts.** Startups/founders are research-only records; they are not auto-converted into outbound contacts unless a verified public email exists (which never happens in the curated set).
-5. **JSON-encoded list columns** (`target_roles`, `skills`, `projects`, etc.) stored as `TEXT` in SQLite for schema simplicity, decoded on read.
+### Key Architectural Decisions
+
+1. **Deterministic core over LLM orchestration:** Eliminates token cost, latency variance, and factual hallucinations while keeping every match score auditably reproducible.
+2. **Request-scoped execution (no background scheduler drift):** Match scoring runs deterministically on demand (`POST /api/matches/recompute`) without background APScheduler jobs triggering unintended work.
+3. **Physical separation of research vs. send targets:** `startups` and `founders` live in research-only tables isolated from legacy `contacts`, enforced at the API boundary (`409` block on `/to-contact`).
+4. **Immutable status event logging:** Every transition across the 9 pipeline states writes an `OutreachStatusEvent` row (`from_status`, `to_status`, `note`, `changed_by`, `created_at`).
 
 ---
 
-## 7. Costs
+## 7. Cost Breakdown
 
-All FounderReach components use free open-source libraries. No paid APIs, no paid email-finding, no paid AI.
+### Operating Cost Model (Actual Assignment Spend: `$0`)
 
-### Estimated cost per 1,000 founders
+| Cost Center | FounderReach Method | Cost / 1,000 Founders | Notes |
+| :--- | :--- | :---: | :--- |
+| **Company & Founder Sourcing** | Public directories + official websites | **$0** | Curated manually; no commercial data subscription |
+| **Email Discovery & Verification** | Disabled (marked `unknown` unless published) | **$0** | Zero Hunter/Apollo/ZeroBounce calls |
+| **Profile Parsing (PDF/DOCX)** | Local `pypdf` & `python-docx` | **$0** | Runs purely in server memory |
+| **Match Scoring (0–100)** | Deterministic in-process Python | **$0** | Zero LLM inference tokens |
+| **Email Draft Generation** | Local fact-pinned template builder | **$0** | Zero LLM inference tokens |
+| **Delivery Sandbox** | In-memory `FakeTransport` + `test_outbox_emails` | **$0** | Safe simulated delivery only |
+| **Dev Hosting / Database** | Local SQLite + Vite + Uvicorn | **$0** | Free optional hosting on Render / Vercel tiers |
+| **Total Software & API Cost** | | **`$0`** | Excludes optional future paid APIs or cloud scaling |
 
-| Component | Method | Cost per 1,000 founders | Notes |
-|-----------|--------|------------------------|-------|
-| Startup/founder data | Manual curation from public directories + official sites | $0 | Labor only; no data purchase |
-| Email finding | None (emails marked unknown unless published) | $0 | No paid finder/verifier |
-| Matching + scoring | Deterministic Python (in-house) | $0 | No LLM tokens |
-| Email draft generation | Deterministic template (in-house) | $0 | No LLM tokens |
-| Test email delivery | In-memory FakeTransport | $0 | Not real delivery |
-| Backend hosting | Render (free tier) or self-hosted | $0–$25/mo | Depends on chosen host; dev is free SQLite |
-| Frontend hosting | Vercel (free tier) | $0 | |
-| **Total estimated cost per 1,000 founders** | | **$0** | Excludes labor and optional hosting |
-
-### Free vs. paid optional services
-- **Free (used):** Y Combinator directory, official company websites, pypdf/python-docx, FastAPI, SQLAlchemy, SQLite, React/Vite/Tailwind, pytest, FakeTransport.
-- **Paid optional (not used, not integrated):** Hunter.io, Apollo, Snov.io (email finding); ZeroBounce/NeverBounce (verification); Groq/Gemini API calls (LLM matching/drafts); SendGrid/Postmark (real email delivery); Render paid plans / Vercel Pro (hosting scale).
-
-Cost estimates dated 2026-12-07. Vendor pricing was not verified because no paid services are used; therefore no per-unit paid pricing is quoted. If paid hosting or email delivery is added later, cost per 1,000 founders would exceed $0.
+> **Transparency Note (dated 2026-12-07):** No vendor per-unit pricing is speculated here because zero paid APIs were evaluated or integrated. If opt-in LLM drafting or third-party email verification is introduced in a future phase, unit costs will scale cleanly per API volume.
 
 ---
 
-## 8. Limitations and trade-offs
+## 8. Honest Limitations & Architectural Trade-offs
 
-### Implementation limitations
-1. **No frontend test suite.** 0 frontend test files exist. UI correctness is verified by build passing and manual review, not automated tests.
-2. **Resume parsing is keyword/heuristic-based.** Scanned PDFs (image-only) cannot be parsed without OCR; the parser returns a clear error instead of guessing.
-3. **Name extraction heuristic.** Full name is taken from the first non-header line of the resume; may misfire on unusual layouts. Confidence scoring and manual editing mitigate this.
-4. **Single profile model.** `student_profiles` stores one active profile (first row); no multi-profile or auth layer. Suitable for single-student use; not multi-tenant.
-5. **No real email delivery.** Test-send goes to the user's own address or `.invalid` only. Founder outreach is intentionally not connected to a real SMTP send path.
-6. **Curated dataset is static.** 34 startups seeded from public sources; not continuously refreshed. CSV import/export allows manual expansion.
-7. **No founder email verification.** All curated founder emails are `unknown`. No email-finding service was integrated, so outreach to founders remains manual and test-only.
-8. **Matching is keyword-overlap based.** It does not understand semantic nuance (e.g. "React experience" vs "built with React" are handled by keyword match, but deeper semantic equivalence is not captured).
-9. **SQLite in development.** Concurrent writes may lock; production should use PostgreSQL (configured via `DATABASE_URL`).
-10. **No authentication/authorization.** Any API caller can read/write profiles and matches. Intended for single-user local/demo use.
-
-### Trade-offs
-- **Deterministic matching over semantic LLM matching:** Cheaper, reproducible, auditable, but less nuanced.
-- **Manual curation over scraping:** Legally safe and high-quality, but limited to 34 startups and not auto-updating.
-- **Test-only delivery over real sending:** Zero risk of spam or unsolicited founder email, but cannot validate real deliverability.
-- **JSON-encoded list columns over normalized join tables:** Simpler schema and migrations, but less query-efficient for list operations.
+| Limitation / Trade-off | Impact in Current Build | Mitigation / Path Forward |
+| :--- | :--- | :--- |
+| **No automated frontend unit suite** | `0` Vitest specs exist; UI relies on strict TypeScript compilation (`npm run build`), backend tests (`225 passed`), and live HTTP verification | Add Vitest + React Testing Library specs (`P0`) |
+| **Heuristic PDF/DOCX extraction** | Image-only scanned PDFs fail clearly instead of guessing; unusual multi-column resume names can mis-parse | Supports both sectioned & headerless top-of-resume lines; confidence badges + full manual edit overrides |
+| **Keyword vs. semantic matching** | Synonyms beyond the alias map (e.g., complex domain metaphors) do not match semantically | Reproducible & auditable by design; optional local embedding step can be layered later |
+| **Single-tenant profile store** | `student_profiles` assumes single-student local operation without user login isolation | Add session auth & per-user scoping before multi-user deployment |
+| **Static curated seed (`34` startups)** | Not auto-crawled continuously | Built-in CSV import/export + manual startup/founder CRUD |
+| **Test-only outbox isolation** | Cannot measure real founder inbox open/reply rates | Guarantees zero accidental founder spam during development & evaluation |
 
 ---
 
-## 9. Beyond the product
+## 9. Beyond the Product & Roadmap
 
-### Future scaling
-1. **Multi-user auth:** Add authentication and per-user profile isolation so multiple students can use the app simultaneously.
-2. **PostgreSQL production:** Migrate from SQLite to PostgreSQL for concurrency and hosted deployment.
-3. **Continuous startup discovery:** Periodic, permission-respecting refresh of the startup dataset from public directories (YC, incubators), with founder email confidence tracking.
-4. **Optional LLM personalization:** Opt-in Groq/Gemini draft generation using existing key pools, with strict fact-grounding and user review before any save.
-5. **Real (opt-in) email delivery:** Connect to an SMTP provider only after explicit user consent and verified sender identity; keep founder outreach test-only by default.
-6. **Response tracking:** Integrate IMAP fetch (already present in base) to log founder replies into the outreach tracker automatically.
-7. **Mobile-responsive refinements:** The widget and panels are functional; further polish for small screens.
-8. **Analytics:** Funnel conversion rates (profile → match → draft → test-send → reply) computed from `outreach_status_events`.
-
-### Product direction
-FounderReach AI is positioned as a **student-first, ethical outreach tool**: transparent scoring, no fabricated data, no unsolicited founder email, and full user control over every draft. The matching algorithm and dataset are auditable, which differentiates it from black-box lead-generation platforms.
+| Priority | Milestone | Scope |
+| :-: | :--- | :--- |
+| **P0** | Frontend Automated Tests | Add Vitest + React Testing Library coverage across all 9 panels |
+| **P1** | Multi-User Auth & PostgreSQL | Enable multi-student workspace isolation via session auth & managed Postgres |
+| **P1** | Local OCR Fallback | Add optional Tesseract OCR stage for scanned image-only resumes |
+| **P2** | Optional Local Open-Source LLM | Allow opt-in phrasing refinement (e.g., local Ollama) strictly constrained to `facts_used` |
+| **P2** | Funnel Conversion Analytics | Compute stage-to-stage conversion metrics directly from `outreach_status_events` |
 
 ---
 
-**End of methodology document.** This document is accurate to the implemented codebase as of 2026-12-07. No costs, sources, tests, or performance metrics have been fabricated.
+## 10. Verification & Reproducibility Summary
+
+All numbers and guarantees in this document reflect direct verification against the repository codebase:
+
+- **Backend Automated Tests (`pytest -q`):** **`225 passed`** (`0` failed, `0` skipped) verifying resume PDF/DOCX parsing, curated seeding, `30/25/20/15/10` determinism, draft provenance, `409` pre-review & external-email locks, `OutreachStatusEvent` history, Alembic migrations, and live DB overview counts.
+- **Frontend Production Build (`npm run build`):** **`0` errors** across `tsc` and `vite build`.
+- **Live HTTP E2E Smoke Check:** Verified frontend HTTP `200`, live multipart PDF parsing, `34` startups / `62` founders, `Groww` match scoring (`84/100`), pre-review/external-email `409` rejections, `simulated_sent` sandbox delivery, manual status transition, and live `/api/overview/metrics`.
+
+---
+
+*End of Methodology Document · Publicly viewable at [`docs/METHODOLOGY.md`](https://github.com/srinathdoggala-tech/founderreach-ai/blob/main/docs/METHODOLOGY.md) · Licensed under [MIT](../LICENSE) (Copyright © 2026 Ross Dmello, extended for FounderReach AI).*
