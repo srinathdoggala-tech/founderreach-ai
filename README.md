@@ -12,7 +12,7 @@
 [![Alembic](https://img.shields.io/badge/Alembic-1.13-3C5A7A?logo=alembic&logoColor=white)](https://alembic.sqlalchemy.org)
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Tests: 225 passing](https://img.shields.io/badge/Tests-225%20passing-brightgreen)](backend/tests)
-[![Build: Clean](https://img.shields.io/badge/Build-Clean-brightgreen)](frontend/dist)
+[![Build: Clean](https://img.shields.io/badge/Build-Clean-brightgreen)](frontend/)
 
 ---
 
@@ -25,7 +25,7 @@ Built by extending the open-source **Finimatic Email Ops** repository (MIT Licen
 ## Table of Contents
 
 - [Problem Statement](#problem-statement)
-- [Solution Overview](#solution-overview)
+- [Solution Overview & Reference Approach](#solution-overview--reference-approach)
 - [Seven Core Features](#seven-core-features)
 - [System Architecture](#system-architecture)
 - [Execution Flows](#execution-flows)
@@ -56,14 +56,21 @@ FounderReach AI solves this end-to-end, with **zero paid APIs**, **no fabricated
 
 ---
 
-## Solution Overview
+## Solution Overview & Reference Approach
 
-FounderReach AI is a full-stack application (FastAPI backend + React/Vite/TypeScript frontend) that turns a resume into founder outreach, with human approval at every step:
+FounderReach AI is a full-stack application (FastAPI backend + React/Vite/TypeScript frontend) inspired by the outreach workflow of [Mapped](https://mpped.com/) — adapted from investment banking networking to **Indian startup founder outreach** using 100% open-source tools and deterministic local models.
+
+Instead of generic LLM copy or unverified scraped emails, every stage focuses on **what the student and founder actually have in common**:
 
 ```
-Resume Upload → Profile Extraction → Startup Discovery → Founder Matching → 
-Email Draft Generation → Human Review → Test-Send (own address) → Outreach Tracking
+Resume Upload → Profile Extraction → Startup & Founder Discovery → "What You Have in Common" Scoring (0–100) →
+Fact-Grounded Draft Generation → Human Review Gate → Test-Send Only (own address) → Outreach Tracking
 ```
+
+- **Reference Mapping (`mpped.com` → FounderReach AI):**
+  - *Find relevant contacts* → Curated **34 Indian startups** and **62 normalized sourced founders** with provenance URLs and explicit email verification badges.
+  - *Highlight what you have in common* → Reproducible **30 / 25 / 20 / 15 / 10** score breakdown displaying matched skills, relevant resume projects, shared sectors, and a dedicated **"What you have in common"** callout.
+  - *Draft personalized outreach* → Single-founder Email Studio backed exclusively by verified facts (`facts_used` + `missing_facts`) with a mandatory review gate before safe local test delivery.
 
 ---
 
@@ -71,12 +78,12 @@ Email Draft Generation → Human Review → Test-Send (own address) → Outreach
 
 | # | Feature | Purpose | Status |
 |---|---------|---------|--------|
-| **1** | **Resume Upload & Profile Extraction** | PDF/DOCX upload, deterministic text extraction, section parsing (education, skills, projects, experience, certifications, career interests), confidence scoring, manual editing | ✅ Implemented |
-| **2** | **Indian Startup Database** | 34 curated genuine Indian startups with founder records, source URLs, search/filter/pagination/sort, CSV import/export | ✅ Implemented |
-| **3** | **Founder Matching Engine** | Deterministic 0–100 score across 5 weighted components (technical skill overlap 30, project relevance 25, industry interest 20, career goal alignment 15, education/experience 10), with explanations and missing-info tracking | ✅ Implemented |
-| **4** | **Founder Profiles** | Founder name, designation, startup info, background, LinkedIn URL, contact info with verification status, match score and explanation | ✅ Implemented |
-| **5** | **Email Studio** | Grounded personalized email generation using only saved facts, subject lines, editable drafts, regeneration, draft persistence, facts-used provenance, manual-personalization flag | ✅ Implemented |
-| **6** | **Outreach Tracker** | 9-status pipeline (Discovered → Matched → Drafted → Reviewed → Test Sent → Contacted → Replied → Follow-up Required → Closed), status-change history, test-only delivery | ✅ Implemented |
+| **1** | **Resume Upload & Profile Extraction** | PDF/DOCX upload, deterministic text extraction (supporting both sectioned and headerless top-of-resume comma-separated education lines), confidence scoring, manual editing | ✅ Implemented |
+| **2** | **Indian Startup Database** | 34 curated genuine Indian startups with 62 normalized founder records, `source_url` provenance, inline search/filter/pagination/sorting, CSV import & export | ✅ Implemented |
+| **3** | **Founder Matching Engine** | Deterministic 0–100 score across 5 weighted components (technical skill overlap 30, project relevance 25, industry interest 20, career goal alignment 15, education/experience 10), **"What you have in common"** callout, explanations, and missing-info tracking | ✅ Implemented |
+| **4** | **Founder Profiles** | Read-first founder profile cards showing designation, startup info, background/experience, sourced LinkedIn link, email confidence badge (`unknown` unless published), **"What you have in common & Fit Score"**, and inline record editing | ✅ Implemented |
+| **5** | **Email Studio** | Grounded single-founder draft generation using only saved facts, editable subject/body, regeneration, `facts_used` provenance, `missing_facts` badges, manual-personalization flag, and safe test-send to own/sandbox `.test` address | ✅ Implemented |
+| **6** | **Outreach Tracker** | 9-status pipeline (Discovered → Matched → Drafted → Reviewed → Test Sent → Contacted → Replied → Follow-up Required → Closed) with status filtering, audit notes, `OutreachStatusEvent` history timeline, and Test Outbox log | ✅ Implemented |
 | **7** | **Overview Dashboard** | Live DB metrics: total startups, total founders, profile completion, high-match founders, emails drafted/reviewed, test sends, outreach pipeline | ✅ Implemented |
 
 ---
@@ -448,25 +455,36 @@ npm run dev
 ### Testing & Verification
 
 ```bash
-# Backend test suite (225 tests)
+# Backend test suite (Linux/macOS)
 cd backend
 export FINIMATIC_DISABLE_SCHEDULER=1
 export FINIMATIC_TRANSPORT=fake
 export FINIMATIC_FAKE_AI=1
 python -m pytest -q
+```
 
+```powershell
+# Backend test suite (Windows PowerShell)
+Set-Location backend
+$env:FINIMATIC_DISABLE_SCHEDULER="1"
+$env:FINIMATIC_TRANSPORT="fake"
+$env:FINIMATIC_FAKE_AI="1"
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+```bash
 # Frontend production build
 cd frontend
 npm run build
 ```
 
-**Verified results:** 225 backend tests passed, 0 failed; frontend build clean with 0 errors.
+**Verified results:** `225 passed` in backend `pytest` (`0` failed, `0` skipped); frontend `npm run build` (`tsc && vite build`) clean with `0` errors.
 
 ---
 
 ## Data Sourcing & Provenance
 
-The Indian startup database contains **34 genuine Indian startups** (quality over quantity; requirement was 30–50). Every record's name, official website, HQ city, stage, sector, and founder identity comes from public company directories and official websites.
+The Indian startup database contains **34 genuine Indian startups** and **62 normalized founder profiles** (quality over quantity; requirement was 30–50 startups). Every record's name, official website, HQ city, stage, sector, and founder identity comes from public company directories and official websites.
 
 **Source policy:**
 - Curated, not scraped — no website restrictions bypassed, no prohibited scraping

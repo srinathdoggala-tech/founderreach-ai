@@ -304,7 +304,7 @@ export function FounderProfilesPanel({ founders, startups, onRefresh, onOpenDraf
                   {selected.match ? (
                     <div style={{ padding: "10px 12px", borderRadius: 8, background: "var(--fr-canvas)", border: "1px solid var(--fr-border)" }}>
                       <div className="fr-between">
-                        <strong style={{ fontSize: 13 }}>Relevant Career Connection &amp; Match Score</strong>
+                        <strong style={{ fontSize: 13 }}>What You Have in Common &amp; Fit Score</strong>
                         <span className="fr-pill fr-pill-violet">
                           {selected.match.score}/100 · {selected.match.tier}
                         </span>

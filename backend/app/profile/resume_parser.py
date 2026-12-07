@@ -144,8 +144,17 @@ def parse_resume(filename: str, content: bytes) -> dict[str, Any]:
             break
 
     education_lines = _items(sections["education"])
+    if not education_lines:
+        education_lines = [
+            line for line in lines[:20]
+            if re.search(
+                r"\b(b\.?tech|b\.?e\.?|bachelor|master|m\.?tech|ph\.?d|bsc|m\.?sc|bca|mca|mba|diploma|university|college|institute|iit|nit|iiit|bits|vit)\b",
+                line,
+                re.I,
+            )
+        ][:5]
     education_text = " ".join(education_lines)
-    education_parts = [part.strip() for line in education_lines for part in re.split(r"\s+(?:\||[–—]|-{1,2})\s+", line) if part.strip()]
+    education_parts = [part.strip() for line in education_lines for part in re.split(r"\s*(?:\||[–—]|-{1,2}|,)\s*", line) if part.strip()]
     college_match = next((
         part for part in education_parts
         if re.search(r"\b(university|college|institute|iit|nit|iiit|bits|vit|school of)\b", part, re.I)

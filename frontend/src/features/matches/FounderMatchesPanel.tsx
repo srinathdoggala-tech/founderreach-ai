@@ -204,7 +204,10 @@ export function FounderMatchesPanel({
                       <div style={{ fontSize: 13, color: "var(--fr-text-secondary)", marginTop: 4 }}>
                         Founder: <strong>{match.founder?.full_name || "Not sourced"}</strong>{match.founder ? ` (${match.founder.role})` : ""} · Email {match.founder?.email ? `${match.founder.email} (${match.founder.email_confidence.replace(/_/g, " ")})` : "unknown"}
                       </div>
-                      <div className="fr-row" style={{ gap: 6, marginTop: 8 }}>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.04em", color: "var(--fr-violet, #6d28d9)", marginTop: 8 }}>
+                        What you have in common
+                      </div>
+                      <div className="fr-row" style={{ gap: 6, marginTop: 4 }}>
                         {match.reasons.map((reason) => (
                           <span key={reason} className="fr-pill fr-pill-green">{reason}</span>
                         ))}
