@@ -18,7 +18,6 @@
 
 > FounderReach AI is a **test-only, student-facing founder outreach platform** for Indian students and early-career engineers connecting with startup founders for internships and entry-level roles. It provides deterministic resume parsing, a curated Indian startup database, transparent founder matching (0–100), grounded email personalization, human-approval gates, and test-send-only delivery — all without paid APIs, fabricated founder data, or unsolicited emails to real founder inboxes.
 
-Built by extending the open-source **Finimatic Email Ops** repository (MIT License, Copyright 2026 Ross Dmello). Original license and attribution retained.
 
 ---
 
