@@ -1,0 +1,6 @@
+founder_name,email,company_name,sector,stage,city,hiring_status,website_url,hook,tags
+Aarav Deshmukh,aarav@kisanledger.example.test,KisanLedger Labs,Fintech,Seed,Bengaluru,Actively Hiring Interns,https://kisanledger.example.test,Launched ONDC invoice settlement APIs for 140+ mandi merchants,"fintech,seed,bengaluru"
+Ananya Iyer,ananya@sarvamdocs.example.test,SarvamDocs AI,AI & Developer Tools,Pre-Seed,Bengaluru,Actively Hiring Interns,https://sarvamdocs.example.test,Shipped Hindi and Tamil KYC extraction pipeline for NBFCs,"ai,pre-seed,bengaluru"
+Rohan Kulkarni,rohan@rupeeflow.example.test,RupeeFlow Treasury,Fintech,Series A,Mumbai,Open to Cold Outreach,https://rupeeflow.example.test,Automating multi-bank GST treasury sweeps for Indian D2C brands,"fintech,series-a,mumbai"
+Kabir Malhotra,kabir@nirmaanos.example.test,NirmaanOS,SaaS & Workflow,Seed,Delhi NCR,Actively Hiring Interns,https://nirmaanos.example.test,Digitizing BOQ and contractor payouts across 38 NCR infra sites,"saas,seed,delhi-ncr"
+Dr. Meera Reddy,meera@pranapulse.example.test,PranaPulse Health,HealthTech,Pre-Seed,Hyderabad,Actively Hiring Interns,https://pranapulse.example.test,Voice-to-prescription clinic copilot deployed across 18 labs,"healthtech,pre-seed,hyderabad"
