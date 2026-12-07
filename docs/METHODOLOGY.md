@@ -66,6 +66,7 @@ FounderReach AI extends the open-source **Finimatic Email Ops** repository by **
 <summary><strong>📦 View Explicit File Provenance (Reused Base vs. Newly Implemented Modules)</strong></summary>
 
 #### Reused Infrastructure from Finimatic (Not Original FounderReach Code)
+
 - [`backend/app/main.py`](../backend/app/main.py) — FastAPI application root & lifespan (FounderReach routers mounted cleanly)
 - [`backend/app/db/session.py`](../backend/app/db/session.py) — SQLAlchemy session dependency & SQLite lightweight migration helpers
 - [`backend/app/core/crypto.py`](../backend/app/core/crypto.py) — Fernet encryption at rest for optional legacy settings
@@ -75,6 +76,7 @@ FounderReach AI extends the open-source **Finimatic Email Ops** repository by **
 - [`backend/app/settings/service.py`](../backend/app/settings/service.py) & [`backend/app/contacts/router.py`](../backend/app/contacts/router.py) — Settings persistence & existing contact module
 
 #### Newly Implemented for FounderReach AI
+
 - [`backend/app/profile/resume_parser.py`](../backend/app/profile/resume_parser.py) & [`router.py`](../backend/app/profile/router.py) — Local PDF/DOCX extractor, headerless + sectioned education parsing, confidence scoring, profile CRUD
 - [`backend/app/startups/seed_data.py`](../backend/app/startups/seed_data.py) & [`router.py`](../backend/app/startups/router.py) — Curated 34-startup directory, 62 normalized founders, CSV import/export, search, filter, sort, pagination
 - [`backend/app/matching/service.py`](../backend/app/matching/service.py) & [`router.py`](../backend/app/matching/router.py) — Deterministic `30/25/20/15/10` matching engine, `facts_used` draft grounding, review gate, `FakeTransport` test-send, 9-status audit history
@@ -94,6 +96,7 @@ FounderReach AI extends the open-source **Finimatic Email Ops** repository by **
 Rather than scraping thousands of noisy rows, the database enforces **quality over quantity** with a curated catalog of **34 genuine Indian startups** and **62 normalized founder records** across Bengaluru, Mumbai, Delhi NCR, Chennai, Hyderabad, and Pune.
 
 **Strict Sourcing Rules:**
+
 - **Zero automated scraping bypasses:** No bot challenges, login walls, or `robots.txt` restrictions were bypassed.
 - **Zero fabricated entities:** Every company's name, official URL, city, stage, sector, summary, and founder identity is sourced from public company pages or public directories.
 - **Primary provenance on every record:** Every `Startup` and `Founder` row requires a valid `http(s)://` `source_url` and `source_label`.
@@ -130,11 +133,13 @@ Every founder record enforces an explicit verification state, ensuring inferred 
 ### 3.2 Actual Work vs. Proposed Production Workflow
 
 **What was actually executed (`$0` spent):**
+
 - Zero email-discovery APIs (Hunter, Apollo, Snov.io) were integrated or billed.
 - Zero email verification APIs (ZeroBounce, NeverBounce) or SMTP probing sweeps were run.
 - Attempting `POST /api/startups/{id}/to-contact` intentionally fails with **HTTP `409 Conflict`**, keeping research records strictly isolated from outbound send contacts.
 
 **Proposed Future Discovery Pipeline (Designed, Intentionally Not Activated):**
+
 1. Inspect official `website_url` `/contact`, `/team`, or `/press` pages first.
 2. Check founder-controlled public profiles (e.g., LinkedIn bios, Y Combinator company pages).
 3. Derive official domain only when verified against the company's canonical `website_url`.
